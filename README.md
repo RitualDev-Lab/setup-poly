@@ -9,9 +9,9 @@
 
 ## Features
 
-- ⚡ **Zero-Friction Setup**: Installs `@ritualdev-lab/poly` globally on GitHub Actions runners (`ubuntu-latest`, `macos-latest`, `windows-latest`).
+- ⚡ **Zero-Friction Setup**: Installs `@ritualdev-lab/poly` or the standalone native binary on GitHub Actions runners (`ubuntu-latest`, `macos-latest`, `windows-latest`) with zero Node.js required.
 - 📦 **Automated Dependency Caching**: Caches and restores `node_modules`, Python virtual environments (`.venv`), and Rust build artifacts (`target`) using deterministic `poly.lock` cryptographic hash keys.
-- 🛡️ **Zero-Drift CI Enforcer**: Run `poly install --frozen` or `poly audit --fail-on high` directly in your CI pipeline.
+- 🛡️ **Zero-Drift & Live Firewall**: Run `poly install --frozen`, `poly audit --fail-on high`, or live supply-chain quarantine checks directly in your CI pipeline.
 
 ---
 

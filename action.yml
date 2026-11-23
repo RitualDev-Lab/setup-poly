@@ -31,10 +31,17 @@ runs:
       id: install-poly
       shell: bash
       run: |
-        if [ "${{ inputs.version }}" = "latest" ]; then
-          npm install -g @ritualdev-lab/poly@latest
+        if command -v npm >/dev/null 2>&1; then
+          if [ "${{ inputs.version }}" = "latest" ]; then
+            npm install -g @ritualdev-lab/poly@latest
+          else
+            npm install -g @ritualdev-lab/poly@${{ inputs.version }}
+          fi
         else
-          npm install -g @ritualdev-lab/poly@${{ inputs.version }}
+          echo "Node.js not detected; installing standalone native binary..."
+          curl -fsSL https://poly.ritualdev.in/install.sh | sh
+          echo "$HOME/.poly/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.poly/bin:$PATH"
         fi
         
         VERSION=$(poly --version)
