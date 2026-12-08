@@ -5,6 +5,27 @@
 [![CI](https://github.com/RitualDev-Lab/setup-poly/actions/workflows/ci.yml/badge.svg)](https://github.com/RitualDev-Lab/setup-poly/actions)
 [![npm version](https://img.shields.io/npm/v/@ritualdev-lab/poly.svg?color=blue)](https://www.npmjs.com/package/@ritualdev-lab/poly)
 
+### Zero-Friction 30-Second Action Snippet
+
+```yaml
+- uses: RitualDev-Lab/setup-poly@v1
+```
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Setup Poly GitHub Action Demo" width="820" />
+</p>
+
+> 7-second terminal demo (see [`assets/demo.tape`](assets/demo.tape)): Installing native Poly binary + deterministic `poly.lock` cache restore on CI runners.
+
+### Hard Benchmarks: Before vs After
+
+| CI Workflow Step | Manual `setup-node` + `uv` + `cargo` | With `setup-poly` | Improvement |
+| :--- | :---: | :---: | :---: |
+| **Toolchain & lock setup** | Separate actions & cache keys | **Single native binary + composite `poly.lock` cache** | **Zero Node.js prerequisite** |
+| **Drift & CVE gate** | Ad-hoc ecosystem scripts | **`poly install --frozen && poly audit`** | **Cross-ecosystem CI gate** |
+| **OS runner parity** | Different scripts per OS | **Linux, macOS, Windows uniform UX** | **1 standardized step** |
+
+
 ---
 
 ## Features
