@@ -31,10 +31,18 @@ outputs:
   poly-version:
     description: 'Installed poly CLI version'
     value: ${{ steps.install-poly.outputs.version }}
+  cache-key:
+    description: 'Version-aware cache key used for the dependency cache'
+    value: ${{ steps.install-poly.outputs.cache-key }}
 
 runs:
   using: 'composite'
   steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '20'
+
     - name: Install poly CLI
       id: install-poly
       shell: bash
@@ -53,6 +61,7 @@ runs:
         
         VERSION=$(poly --version)
         echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "cache-key=poly-${VERSION}-${{ runner.os }}" >> "$GITHUB_OUTPUT"
         echo "⚡ Initialized $VERSION"
 
     - name: Restore dependency cache
