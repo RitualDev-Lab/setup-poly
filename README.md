@@ -30,9 +30,9 @@
 
 ## Features
 
-- ⚡ **Zero-Friction Setup**: Installs `@ritualdev-lab/poly` or the standalone native binary on GitHub Actions runners (`ubuntu-latest`, `macos-latest`, `windows-latest`) with zero Node.js required.
-- 📦 **Automated Dependency Caching**: Caches and restores `node_modules`, Python virtual environments (`.venv`), and Rust build artifacts (`target`) using deterministic `poly.lock` cryptographic hash keys.
-- 🛡️ **Zero-Drift & Live Firewall**: Run `poly install --frozen`, `poly audit --fail-on high`, or live supply-chain quarantine checks directly in your CI pipeline.
+- ⚡ **Zero-Friction Setup**: Installs `@ritualdev-lab/poly` when npm is available, or the standalone binary otherwise.
+- 📦 **Optional cache restore**: Restores Poly's local cache when a `poly.lock` exists. Cache failures warn and continue by default; set `cache-fail-on-error: 'true'` to make them fatal.
+- 🛡️ **Zero-Drift & Live Firewall**: Run `poly install --frozen`, `poly lock --verify`, `poly audit --fail-on high`, or live supply-chain quarantine checks directly in CI.
 
 ---
 
@@ -45,22 +45,26 @@ steps:
   - name: Checkout repository
     uses: actions/checkout@v4
 
-  - name: Set up Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: '22'
-
-  - name: Set up Poly
-    uses: RitualDev-Lab/setup-poly@v1
+  - uses: RitualDev-Lab/setup-poly@v1
     with:
       version: 'latest'
+      cache: 'true'
+      cache-dependency-path: 'poly.lock'
+      cache-fail-on-error: 'false'
 
   - name: Install & synchronize polyglot dependencies
     run: poly install --frozen
 
-  - name: Audit cross-stack vulnerabilities
-    run: poly audit --fail-on high
+  - name: Verify the composite lock
+    run: poly lock --verify
+
+  - name: Audit cross-stack vulnerabilities and save SARIF
+    run: poly audit --fail-on high --format sarif --output poly-security.sarif
 ```
+
+### Run from a subdirectory
+
+The optional `working-directory` input (default `.`) scopes the cache lookup and command's working directory. Cache restore is best-effort by default. Use `cache-fail-on-error: 'true'` only if restoring the cache is required for your workflow.
 
 ### Specifying Version & Disabling Cache
 
@@ -80,7 +84,9 @@ steps:
 |---|---|---|---|
 | `version` | Version of `@ritualdev-lab/poly` to install | No | `latest` |
 | `cache` | Automatically restore dependency cache based on `poly.lock` | No | `true` |
-| `cache-dependency-path` | Path to composite lockfile | No | `poly.lock` |
+| `cache-dependency-path` | Path to composite lockfile, relative to `working-directory` | No | `poly.lock` |
+| `cache-fail-on-error` | Fail if optional cache restore fails | No | `false` |
+| `working-directory` | Workspace path relative to `$GITHUB_WORKSPACE` | No | `.` |
 
 ## Action Outputs
 

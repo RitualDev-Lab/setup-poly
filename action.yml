@@ -15,9 +15,17 @@ inputs:
     required: false
     default: 'true'
   cache-dependency-path:
-    description: 'Path to composite lockfile'
+    description: 'Path to composite lockfile, relative to working-directory'
     required: false
     default: 'poly.lock'
+  cache-fail-on-error:
+    description: 'Fail the action if the optional cache restore fails'
+    required: false
+    default: 'false'
+  working-directory:
+    description: 'Poly workspace path relative to GITHUB_WORKSPACE'
+    required: false
+    default: '.'
 
 outputs:
   poly-version:
@@ -30,13 +38,12 @@ runs:
     - name: Install poly CLI
       id: install-poly
       shell: bash
+      env:
+        POLY_VERSION_INPUT: ${{ inputs.version }}
       run: |
+        set -euo pipefail
         if command -v npm >/dev/null 2>&1; then
-          if [ "${{ inputs.version }}" = "latest" ]; then
-            npm install -g @ritualdev-lab/poly@latest
-          else
-            npm install -g @ritualdev-lab/poly@${{ inputs.version }}
-          fi
+          npm install --global "@ritualdev-lab/poly@${POLY_VERSION_INPUT}"
         else
           echo "Node.js not detected; installing standalone native binary..."
           curl -fsSL https://poly.ritualdev.in/install.sh | sh
@@ -51,10 +58,23 @@ runs:
     - name: Restore dependency cache
       if: inputs.cache == 'true'
       shell: bash
+      env:
+        CACHE_LOCK_PATH: ${{ inputs.cache-dependency-path }}
+        CACHE_FAIL_ON_ERROR: ${{ inputs.cache-fail-on-error }}
+        POLY_WORKING_DIRECTORY: ${{ inputs.working-directory }}
       run: |
-        if [ -f "${{ inputs.cache-dependency-path }}" ]; then
+        set -euo pipefail
+        cd "$GITHUB_WORKSPACE"
+        cd "$POLY_WORKING_DIRECTORY"
+        if [ -f "$CACHE_LOCK_PATH" ]; then
           echo "Restoring dependencies via poly cache..."
-          poly cache restore || true
+          if ! poly cache restore; then
+            if [ "$CACHE_FAIL_ON_ERROR" = "true" ]; then
+              echo "Poly cache restore failed and cache-fail-on-error=true."
+              exit 1
+            fi
+            echo "::warning::Poly cache restore failed; continuing without the cache."
+          fi
         else
-          echo "No ${{ inputs.cache-dependency-path }} found. Skipping cache restore."
+          echo "No $CACHE_LOCK_PATH found. Skipping cache restore."
         fi

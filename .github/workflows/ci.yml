@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+permissions: read-all
+
 jobs:
   test-action:
     name: test (${{ matrix.os }})
+    permissions:
+      contents: read
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -17,18 +21,21 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
       - name: Run Setup Poly Action (Local Checkout)
+        id: setup-poly
         uses: ./
         with:
           version: '0.1.0'
-          cache: 'false'
+          cache: 'true'
+          cache-fail-on-error: 'true'
+          working-directory: '.'
 
       - name: Verify Poly CLI Execution
         shell: bash
@@ -36,3 +43,5 @@ jobs:
           poly --version
           poly --help
           poly which npm
+          test -n "${{ steps.setup-poly.outputs.poly-version }}"
+          echo "setup-poly output: ${{ steps.setup-poly.outputs.poly-version }}"
